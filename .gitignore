@@ -1,0 +1,6 @@
+.env
+*.env
+__pycache__/
+.DS_Store
+# eval runs are kept locally; copy the one you want to publish into eval/published/
+eval/results/
