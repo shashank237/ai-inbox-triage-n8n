@@ -1,1 +1,1 @@
-received_at,source,eval_id,from_email,subject,name,company,request_type,urgency,needs_human,language,summary,status,errors,model,message
+received_at,source,eval_id,from_email,subject,name,company,request_type,urgency,needs_human,language,summary,status,errors,model,prompt_version,message

@@ -68,7 +68,8 @@ def main():
             print(f"[{i}/{len(items)}] {item['id']}: request failed ({error})")
             got = {"status": "request_failed"}
 
-        row = {"id": item["id"], "status": got.get("status"), "errors": got.get("errors", "")}
+        row = {"id": item["id"], "prompt_version": got.get("prompt_version"),
+               "status": got.get("status"), "errors": got.get("errors", "")}
         for field in FIELDS:
             expected = normalize(field, item["expected"][field])
             answer = normalize(field, got.get(field))
@@ -97,16 +98,18 @@ def main():
     print(f"  {'all fields':<13} {all_fields:.1%}")
     print(f"\nEmails with every field correct: {fully_correct}/{n}")
     print(f"Emails sent to manual review or failed: {review}/{n}")
+    print(f"Prompt version: {results[0].get('prompt_version')}")
 
     # Save everything so runs can be compared later
     out_dir = Path("eval/results")
     out_dir.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    version = results[0].get("prompt_version") or "unknown"
+    stamp = f'{Path(args.data).stem}-{version}-{datetime.now().strftime("%Y%m%d-%H%M%S")}'
     with open(out_dir / f"run-{stamp}.csv", "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(results[0].keys()))
         writer.writeheader()
         writer.writerows(results)
-    summary = {"run": stamp, "emails": n, "field_accuracy": scores, "all_fields": all_fields,
+    summary = {"run": stamp, "data": args.data, "prompt_version": version, "emails": n, "field_accuracy": scores, "all_fields": all_fields,
                "fully_correct": fully_correct, "needs_review_or_failed": review}
     (out_dir / f"run-{stamp}.json").write_text(json.dumps(summary, indent=2))
     print(f"\nSaved eval/results/run-{stamp}.csv and .json")
